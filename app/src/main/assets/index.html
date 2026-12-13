@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>VW Digital Cockpit Pro - Imagebon M70 Plus (1920x720)</title>
+<style>
+  :root {
+    --bg-main: #000000;
+    --bg-card: #0a0f18;
+    --bg-card-border: #1b2838;
+    --accent: #00d2ff;
+    --accent-glow: rgba(0, 210, 255, 0.35);
+    --text-primary: #ffffff;
+    --text-secondary: #8fa6c2;
+    --ok-color: #00e676;
+    --warn-color: #ffab00;
+    --danger-color: #ff1744;
+    --rpm-low: #00d2ff;
+    --rpm-mid: #00e676;
+    --rpm-high: #ffab00;
+    --rpm-red: #ff1744;
+  }
+  body.sunlight-mode {
+    --bg-main: #05080f;
+    --bg-card: #0f1726;
+    --bg-card-border: #3a5475;
+    --accent: #38e4ff;
+    --text-primary: #ffffff;
+    --text-secondary: #c4d7ed;
+  }
+  body.theme-rline {
+    --accent: #ff2a4b;
+    --accent-glow: rgba(255, 42, 75, 0.4);
+    --rpm-low: #ff2a4b;
+    --rpm-mid: #ff6b35;
+  }
+  body.theme-gold {
+    --accent: #ffd54f;
+    --accent-glow: rgba(255, 213, 79, 0.35);
+    --rpm-low: #ffd54f;
+    --rpm-mid: #ff9100;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; user-select: none; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; background-color: var(--bg-main); color: var(--text-primary); }
+  .cockpit-wrapper {
+    display: grid;
+    grid-template-rows: 54px 1fr 118px;
+    width: 100vw;
+    height: 100vh;
+    padding: 8px 14px;
+    gap: 8px;
+    background: radial-gradient(circle at 50% 45%, #0b1322 0%, #000000 85%);
+  }
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(12, 19, 32, 0.9); border: 1px solid var(--bg-card-border);
+    border-radius: 10px; padding: 0 12px; gap: 8px;
+  }
+  .brand-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--accent); white-space: nowrap; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px;
+    font-size: 12px; font-weight: 600; background: rgba(255, 171, 0, 0.15); color: var(--warn-color); border: 1px solid rgba(255, 171, 0, 0.4);
+  }
+  .status-pill.connected { background: rgba(0, 230, 118, 0.15); color: var(--ok-color); border-color: rgba(0, 230, 118, 0.4); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+  .toolbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .btn {
+    height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--bg-card-border);
+    background: #121c2d; color: var(--text-primary); font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .btn:hover, .btn:active { border-color: var(--accent); background: #192840; }
+  .btn-primary { background: linear-gradient(135deg, #0077b6, #00b4d8); border-color: #48cae4; color: #fff; }
+  .btn-danger { border-color: rgba(255, 23, 68, 0.5); color: #ff6b81; }
+  .main-grid { display: grid; grid-template-columns: 280px 1fr; gap: 12px; height: 100%; min-height: 0; }
+  .speed-panel {
+    background: linear-gradient(165deg, #0b1424 0%, #060a12 100%); border: 1px solid var(--bg-card-border);
+    border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between;
+    align-items: center; padding: 14px 12px; box-shadow: inset 0 0 25px rgba(0, 210, 255, 0.06);
+  }
+  .speed-header { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+  .gear-badge { background: rgba(0, 210, 255, 0.14); border: 1px solid var(--accent); color: var(--accent); font-size: 20px; font-weight: 800; padding: 2px 12px; border-radius: 8px; }
+  .speed-digits-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .speed-digits { font-size: 124px; font-weight: 900; line-height: 0.92; letter-spacing: -3px; color: #ffffff; text-shadow: 0 0 24px var(--accent-glow); font-variant-numeric: tabular-nums; }
+  .speed-unit { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: 2px; margin-top: 6px; }
+  .sim-controls { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pedal-btn { height: 40px; border-radius: 8px; border: 1px solid #263852; background: #101929; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .pedal-btn.gas:active, .pedal-btn.gas.active { background: rgba(0, 230, 118, 0.25); border-color: var(--ok-color); color: var(--ok-color); }
+  .pedal-btn.brake:active, .pedal-btn.brake.active { background: rgba(255, 23, 68, 0.25); border-color: var(--danger-color); color: var(--danger-color); }
+  .gauges-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; height: 100%; min-height: 0; }
+  .gauge-card {
+    background: linear-gradient(180deg, #0c1524 0%, #070b14 100%); border: 1px solid var(--bg-card-border);
+    border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
+  }
+  .gauge-card::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.7; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--text-secondary); }
+  .card-pid { font-size: 11px; font-family: monospace; color: var(--accent); background: rgba(0, 210, 255, 0.1); padding: 2px 6px; border-radius: 4px; }
+  .card-main-val { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 6px 0; }
+  .big-num { font-size: 56px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .unit-lbl { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .mini-bar-bg { width: 100%; height: 12px; background: #131f33; border-radius: 6px; overflow: hidden; border: 1px solid #1e314d; }
+  .mini-bar-fill { height: 100%; width: 45%; background: linear-gradient(90deg, var(--accent), #00e676); border-radius: 6px; transition: width 0.15s ease-out; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-secondary); border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 8px; }
+  .mini-btn { background: #142238; border: 1px solid #284166; color: var(--text-primary); padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .rpm-bottom-panel {
+    background: linear-gradient(180deg, #0b1322 0%, #05080f 100%); border: 1px solid var(--bg-card-border);
+    border-radius: 14px; padding: 10px 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .rpm-header { display: flex; justify-content: space-between; align-items: center; }
+  .rpm-label { font-size: 14px; font-weight: 700; color: var(--text-secondary); display: flex; align-items: center; gap: 10px; }
+  .rpm-numeric { font-size: 26px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .rpm-bar-container {
+    width: 100%; height: 36px; background: #0c1424; border: 1px solid #1e2f4a; border-radius: 8px;
+    padding: 4px; display: grid; grid-template-columns: repeat(70, 1fr); gap: 2px; direction: ltr;
+  }
+  .rpm-seg { height: 100%; border-radius: 2px; background: #152238; }
+  .rpm-scale { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12px; font-weight: 700; color: var(--text-secondary); direction: ltr; }
+  .rpm-scale span.redzone { color: var(--danger-color); }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: #0c1422; border: 1px solid var(--accent); border-radius: 14px; width: 100%; max-width: 780px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: #111d30; border-bottom: 1px solid var(--bg-card-border); }
+  .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .terminal-output { background: #04070d; border: 1px solid #1d2d44; border-radius: 8px; padding: 12px; height: 220px; overflow-y: auto; font-family: monospace; font-size: 13px; color: #00e676; direction: ltr; text-align: left; white-space: pre-wrap; }
+  .terminal-input-row { display: flex; gap: 8px; direction: ltr; }
+  .terminal-input { flex: 1; height: 40px; background: #09101d; border: 1px solid #2b4266; border-radius: 8px; color: #fff; padding: 0 12px; font-family: monospace; font-size: 14px; }
+  .dtc-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 23, 68, 0.1); border: 1px solid rgba(255, 23, 68, 0.4); padding: 10px 14px; border-radius: 8px; }
+  body.split-mode .main-grid { grid-template-columns: 200px 1fr; }
+  body.split-mode .gauges-row { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+  body.split-mode .speed-digits { font-size: 86px; }
+  body.split-mode .big-num { font-size: 40px; }
+</style>
+</head>
+<body>
+<div class="cockpit-wrapper">
+  <header class="top-bar">
+    <div class="brand-title">
+      <span>VW DIGITAL COCKPIT PRO</span>
+      <span id="connStatus" class="status-pill"><span class="status-dot"></span><span id="connText">מצב סימולציה</span></span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn btn-primary" onclick="connectBLE()">📡 חיבור Bluetooth</button>
+      <button class="btn" onclick="connectSerial()">🔌 USB / Serial</button>
+      <button class="btn btn-danger" onclick="openModal('dtcModal')">⚠️ תקלות (<span id="dtcCountBadge">0</span>)</button>
+      <button class="btn" onclick="openModal('termModal')">⌨️ טרמינל AT</button>
+      <button class="btn" onclick="toggleSplit()">📐 פריסה: 8:3 / 5:3</button>
+      <button class="btn" onclick="cycleTheme()">🎨 צבע</button>
+      <button class="btn" onclick="toggleSunlight()">☀️ שמש QLED</button>
+      <button class="btn" onclick="toggleFullscreen()">⛶ מסך מלא</button>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <section class="speed-panel">
+      <div class="speed-header">
+        <span>מהירות נסיעה</span>
+        <span class="gear-badge" id="gearDisplay">D4</span>
+      </div>
+      <div class="speed-digits-wrap">
+        <div class="speed-digits" id="speedVal">0</div>
+        <div class="speed-unit">KM/H</div>
+      </div>
+      <div class="sim-controls">
+        <button class="pedal-btn gas" id="btnGas" onmousedown="setPedal('gas', true)" onmouseup="setPedal('gas', false)" onmouseleave="setPedal('gas', false)" ontouchstart="setPedal('gas', true)" ontouchend="setPedal('gas', false)">האצה (GAS)</button>
+        <button class="pedal-btn brake" id="btnBrake" onmousedown="setPedal('brake', true)" onmouseup="setPedal('brake', false)" onmouseleave="setPedal('brake', false)" ontouchstart="setPedal('brake', true)" ontouchend="setPedal('brake', false)">בלימה (BRAKE)</button>
+      </div>
+    </section>
+
+    <section class="gauges-row">
+      <div class="gauge-card">
+        <div class="card-top"><span class="card-title">לחץ גדישה (Turbo)</span><span class="card-pid">PID 010B</span></div>
+        <div class="card-main-val"><span class="big-num" id="boostVal">-0.65</span><span class="unit-lbl">Bar</span></div>
+        <div class="mini-bar-bg"><div class="mini-bar-fill" id="boostBar" style="width: 15%;"></div></div>
+        <div class="card-footer"><span>שיא: <strong id="boostPeak" style="color:var(--accent)">0.00</strong> Bar</span><button class="mini-btn" onclick="resetBoostPeak()">איפוס שיא</button></div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="card-top"><span class="card-title">טמפ' שמן מנוע</span><span class="card-pid">PID 015C</span></div>
+        <div class="card-main-val"><span class="big-num" id="oilTempVal">94</span><span class="unit-lbl">°C</span></div>
+        <div class="mini-bar-bg"><div class="mini-bar-fill" id="oilBar" style="width: 55%;"></div></div>
+        <div class="card-footer"><span id="oilStatus" style="color:var(--ok-color); font-weight:700;">טמפ' עבודה תקינה</span><span>90°-115°</span></div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="card-top"><span class="card-title">צריכת דלק ממוצעת</span><span class="card-pid">PID 0110</span></div>
+        <div class="card-main-val"><span class="big-num" id="avgFuelVal">7.8</span><span class="unit-lbl" id="fuelUnitLbl">L/100</span></div>
+        <div class="mini-bar-bg"><div class="mini-bar-fill" id="fuelBar" style="width: 42%;"></div></div>
+        <div class="card-footer">
+          <span>רגעית: <strong id="instFuelVal" style="color:#fff">0.9</strong> <span id="instUnit">L/h</span></span>
+          <div style="display:flex; gap:4px;"><button class="mini-btn" onclick="toggleFuelUnit()">km/L</button><button class="mini-btn" onclick="resetFuelAvg()">איפוס</button></div>
+        </div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="card-top"><span class="card-title">נוזל קירור ומצבר</span><span class="card-pid">0105 / ATRV</span></div>
+        <div class="card-main-val"><span class="big-num" id="coolantVal">90</span><span class="unit-lbl">°C</span></div>
+        <div class="mini-bar-bg"><div class="mini-bar-fill" id="coolantBar" style="width: 50%;"></div></div>
+        <div class="card-footer"><span>מתח: <strong id="voltVal" style="color:var(--ok-color)">14.1V</strong></span><span>עומס: <strong id="loadVal">24%</strong></span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rpm-bottom-panel">
+    <div class="rpm-header">
+      <div class="rpm-label"><span>מד סל"ד מנוע (ENGINE RPM × 1000)</span><span style="font-size:12px; color:var(--accent)">PID 010C</span></div>
+      <div class="rpm-numeric"><span id="rpmVal">850</span> <span style="font-size:14px; color:var(--text-secondary)">RPM</span></div>
+    </div>
+    <div class="rpm-bar-container" id="rpmBarGrid"></div>
+    <div class="rpm-scale"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span class="redzone">6</span><span class="redzone">7 MAX</span></div>
+  </footer>
+</div>
+
+<div class="modal-overlay" id="dtcModal">
+  <div class="modal-box">
+    <div class="modal-header"><h3>⚠️ סורק תקלות מנוע (OBD-II Mode 03 / 04)</h3><button class="btn" onclick="closeModal('dtcModal')">✕ סגור</button></div>
+    <div class="modal-body">
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-primary" onclick="scanDTCs()">🔍 סרוק תקלות עכשיו (Mode 03)</button>
+        <button class="btn btn-danger" onclick="clearDTCs()">🗑️ מחק תקלות ואפס נורת מנוע (Mode 04)</button>
+      </div>
+      <div id="dtcList"><p style="color:var(--ok-color); font-weight:600;">לא נמצאו קודי תקלה שמורים במחשב המנוע.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="termModal">
+  <div class="modal-box">
+    <div class="modal-header"><h3>⌨️ טרמינל פקודות AT / OBD-II (ELM327)</h3><button class="btn" onclick="closeModal('termModal')">✕ סגור</button></div>
+    <div class="modal-body">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; direction:ltr;">
+        <button class="mini-btn" onclick="sendManualCmd('ATZ')">ATZ</button>
+        <button class="mini-btn" onclick="sendManualCmd('ATI')">ATI</button>
+        <button class="mini-btn" onclick="sendManualCmd('ATRV')">ATRV</button>
+        <button class="mini-btn" onclick="sendManualCmd('ATSP0')">ATSP0</button>
+        <button class="mini-btn" onclick="sendManualCmd('0100')">0100</button>
+        <button class="mini-btn" onclick="sendManualCmd('010C')">010C</button>
+        <button class="mini-btn" onclick="sendManualCmd('010B')">010B</button>
+      </div>
+      <div class="terminal-output" id="termOut">&gt; ELM327 Terminal Ready.</div>
+      <div class="terminal-input-row">
+        <input type="text" id="termInput" class="terminal-input" placeholder="הקלד פקודה (ATZ / 010C)..." onkeydown="if(event.key==='Enter') sendManualCmd()">
+        <button class="btn btn-primary" onclick="sendManualCmd()">שלח</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TOTAL_SEGS = 70, MAX_RPM = 7000;
+  const rpmGrid = document.getElementById('rpmBarGrid');
+  const segElements = [];
+  for (let i = 0; i < TOTAL_SEGS; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'rpm-seg';
+    rpmGrid.appendChild(seg);
+    segElements.push(seg);
+  }
+
+  let isConnected = false, bleCharacteristic = null, serialWriter = null, simMode = true, gasPressed = false, brakePressed = false;
+  let state = { rpm: 820, speed: 0, gear: 1, boost: -0.68, boostPeak: 0.0, oilTemp: 94, coolantTemp: 90, voltage: 14.1, load: 22, maf: 3.1, avgL100: 7.8, fuelSamples: 120, useKmPerLiter: false, dtcs: [] };
+  const themes = ['', 'theme-rline', 'theme-gold'];
+  let themeIdx = 0;
+
+  function cycleTheme() { document.body.classList.remove(...themes.filter(Boolean)); themeIdx = (themeIdx + 1) % themes.length; if (themes[themeIdx]) document.body.classList.add(themes[themeIdx]); }
+  function toggleSunlight() { document.body.classList.toggle('sunlight-mode'); }
+  function toggleSplit() { document.body.classList.toggle('split-mode'); }
+  function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen().catch(() => {}); }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function resetBoostPeak() { state.boostPeak = state.boost; updateUI(); }
+  function toggleFuelUnit() { state.useKmPerLiter = !state.useKmPerLiter; updateUI(); }
+  function resetFuelAvg() { state.avgL100 = 7.5; state.fuelSamples = 1; updateUI(); }
+  function setPedal(type, active) {
+    if (type === 'gas') { gasPressed = active; document.getElementById('btnGas').classList.toggle('active', active); }
+    else { brakePressed = active; document.getElementById('btnBrake').classList.toggle('active', active); }
+  }
+
+  window.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' || e.key === 'w') setPedal('gas', true); if (e.key === 'ArrowDown' || e.key === 's') setPedal('brake', true); });
+  window.addEventListener('keyup', (e) => { if (e.key === 'ArrowUp' || e.key === 'w') setPedal('gas', false); if (e.key === 'ArrowDown' || e.key === 's') setPedal('brake', false); });
+
+  function updateUI() {
+    document.getElementById('speedVal').textContent = Math.round(state.speed);
+    document.getElementById('gearDisplay').textContent = state.speed < 2 ? 'D1' : 'D' + state.gear;
+
+    const rpmClamped = Math.max(0, Math.min(MAX_RPM, Math.round(state.rpm)));
+    document.getElementById('rpmVal').textContent = rpmClamped;
+    const activeSegs = Math.round((rpmClamped / MAX_RPM) * TOTAL_SEGS);
+
+    for (let i = 0; i < TOTAL_SEGS; i++) {
+      if (i < activeSegs) {
+        if (i >= 58) { segElements[i].style.backgroundColor = 'var(--rpm-red)'; segElements[i].style.boxShadow = '0 0 8px var(--rpm-red)'; }
+        else if (i >= 46) { segElements[i].style.backgroundColor = 'var(--rpm-high)'; segElements[i].style.boxShadow = '0 0 6px var(--rpm-high)'; }
+        else { segElements[i].style.backgroundColor = 'var(--accent)'; segElements[i].style.boxShadow = '0 0 6px var(--accent-glow)'; }
+      } else {
+        segElements[i].style.backgroundColor = i >= 58 ? 'rgba(255,23,68,0.18)' : '#152238';
+        segElements[i].style.boxShadow = 'none';
+      }
+    }
+
+    if (state.boost > state.boostPeak) state.boostPeak = state.boost;
+    document.getElementById('boostVal').textContent = (state.boost >= 0 ? '+' : '') + state.boost.toFixed(2);
+    document.getElementById('boostPeak').textContent = (state.boostPeak >= 0 ? '+' : '') + state.boostPeak.toFixed(2);
+    const boostPct = Math.max(0, Math.min(100, ((state.boost + 0.8) / 2.4) * 100));
+    const boostBar = document.getElementById('boostBar');
+    boostBar.style.width = boostPct + '%';
+    boostBar.style.background = state.boost > 1.25 ? 'var(--danger-color)' : 'linear-gradient(90deg, var(--accent), #00e676)';
+
+    document.getElementById('oilTempVal').textContent = Math.round(state.oilTemp);
+    const oilBar = document.getElementById('oilBar');
+    oilBar.style.width = Math.max(0, Math.min(100, ((state.oilTemp - 40) / 100) * 100)) + '%';
+    const oilStatus = document.getElementById('oilStatus');
+    if (state.oilTemp < 75) { oilStatus.textContent = 'מנוע קר'; oilStatus.style.color = 'var(--accent)'; oilBar.style.background = 'var(--accent)'; }
+    else if (state.oilTemp <= 118) { oilStatus.textContent = 'טמפ\' עבודה תקינה'; oilStatus.style.color = 'var(--ok-color)'; oilBar.style.background = 'var(--ok-color)'; }
+    else { oilStatus.textContent = 'אזהרת חום שמן!'; oilStatus.style.color = 'var(--danger-color)'; oilBar.style.background = 'var(--danger-color)'; }
+
+    const fuelFlowLh = (state.maf * 3600) / (14.7 * 745);
+    let instVal = 0;
+    if (state.speed < 3) { instVal = fuelFlowLh; document.getElementById('instUnit').textContent = 'L/h'; }
+    else {
+      const l100 = Math.min(35, (fuelFlowLh / state.speed) * 100);
+      state.avgL100 = ((state.avgL100 * state.fuelSamples) + l100) / (state.fuelSamples + 1);
+      state.fuelSamples = Math.min(5000, state.fuelSamples + 1);
+      instVal = state.useKmPerLiter ? (100 / Math.max(0.1, l100)) : l100;
+      document.getElementById('instUnit').textContent = state.useKmPerLiter ? 'km/L' : 'L/100';
+    }
+    document.getElementById('instFuelVal').textContent = instVal.toFixed(1);
+    const displayAvg = state.useKmPerLiter ? (100 / Math.max(0.1, state.avgL100)) : state.avgL100;
+    document.getElementById('avgFuelVal').textContent = displayAvg.toFixed(1);
+    document.getElementById('fuelUnitLbl').textContent = state.useKmPerLiter ? 'km/L' : 'L/100';
+    document.getElementById('fuelBar').style.width = Math.min(100, (state.avgL100 / 18) * 100) + '%';
+
+    document.getElementById('coolantVal').textContent = Math.round(state.coolantTemp);
+    document.getElementById('coolantBar').style.width = Math.min(100, ((state.coolantTemp - 40) / 90) * 100) + '%';
+    const voltEl = document.getElementById('voltVal');
+    voltEl.textContent = state.voltage.toFixed(1) + 'V';
+    voltEl.style.color = state.voltage < 12.2 ? 'var(--danger-color)' : 'var(--ok-color)';
+    document.getElementById('loadVal').textContent = Math.round(state.load) + '%';
+  }
+
+  const gearRatios = [0, 3.5, 2.1, 1.45, 1.08, 0.85, 0.68];
+  setInterval(() => {
+    if (!simMode) return;
+    if (gasPressed) { state.rpm += 140; state.boost = Math.min(1.35, state.boost + 0.08); state.load = Math.min(98, state.load + 4); }
+    else if (brakePressed) { state.rpm -= 180; state.boost = Math.max(-0.75, state.boost - 0.12); state.load = Math.max(12, state.load - 5); }
+    else {
+      if (state.speed > 2) state.rpm -= 35; else state.rpm += (820 - state.rpm) * 0.15;
+      state.boost += (-0.65 - state.boost) * 0.15; state.load += (22 - state.load) * 0.1;
+    }
+    if (state.rpm > 6200 && state.gear < 6) { state.gear++; state.rpm = 4100; }
+    if (state.rpm < 1900 && state.gear > 1) { state.gear--; state.rpm = 3100; }
+    state.rpm = Math.max(780, Math.min(6800, state.rpm));
+    const targetSpeed = state.rpm <= 850 && !gasPressed ? 0 : (state.rpm / (gearRatios[state.gear] * 38));
+    state.speed += (targetSpeed - state.speed) * 0.18;
+    if (state.speed < 0.5) { state.speed = 0; state.gear = 1; }
+    state.maf = 2.8 + (state.rpm / 6800) * 115 * (state.load / 100);
+    if (gasPressed && state.oilTemp < 108) state.oilTemp += 0.03; else if (state.oilTemp > 94) state.oilTemp -= 0.01;
+    updateUI();
+  }, 80);
+
+  
+  // --- Native Android APK Bridge (Bluetooth SPP + BLE) ---
+  function isNativeAndroid() {
+    return typeof window.AndroidOBD !== 'undefined';
+  }
+
+  window.onNativeOBDData = function(rawChunk) {
+    parseOBDResponse(rawChunk);
+  };
+
+  window.onNativeOBDStatus = function(connected, msg) {
+    setConnectedState(connected, msg);
+    if (connected) {
+      initELM327();
+    }
+  };
+
+  async function connectBLE() {
+    if (isNativeAndroid()) {
+      window.AndroidOBD.openDevicePicker();
+      return;
+    }
+    try {
+      logTerm('Searching for ELM327 BLE...');
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: ['0000fff0-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb', '6e400001-b5a3-f393-e0a9-e50e24dcca9e']
+      });
+      const server = await device.gatt.connect();
+      const services = await server.getPrimaryServices();
+      for (const service of services) {
+        const chars = await service.getCharacteristics();
+        for (const c of chars) {
+          if (c.properties.write || c.properties.writeWithoutResponse) bleCharacteristic = c;
+          if (c.properties.notify) { await c.startNotifications(); c.addEventListener('characteristicvaluechanged', handleOBDData); }
+        }
+      }
+      setConnectedState(true, 'ELM327 BLE מחובר');
+      await initELM327();
+    } catch (err) { logTerm('BLE Error: ' + err.message); alert('שגיאת חיבור BLE: ' + err.message); }
+  }
+
+  async function connectSerial() {
+    if (!('serial' in navigator)) { alert('הדפדפן אינו תומך ב-Web Serial.'); return; }
+    try {
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 38400 });
+      const textEncoder = new TextEncoderStream(); textEncoder.readable.pipeTo(port.writable); serialWriter = textEncoder.writable.getWriter();
+      const textDecoder = new TextDecoderStream(); port.readable.pipeTo(textDecoder.writable); const reader = textDecoder.readable.getReader();
+      setConnectedState(true, 'ELM327 USB מחובר');
+      readSerialLoop(reader);
+      await initELM327();
+    } catch (err) { logTerm('Serial Error: ' + err.message); }
+  }
+
+  async function readSerialLoop(reader) {
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += value;
+      if (buffer.includes('>')) { parseOBDResponse(buffer); buffer = ''; }
+    }
+  }
+
+  function handleOBDData(event) { parseOBDResponse(new TextDecoder('utf-8').decode(event.target.value)); }
+  function setConnectedState(connected, label) { isConnected = connected; simMode = !connected; document.getElementById('connStatus').classList.toggle('connected', connected); document.getElementById('connText').textContent = label; }
+  async function writeOBD(cmd) {
+    const data = cmd.trim() + '\r'; logTerm('> ' + cmd);
+    if (isNativeAndroid()) { window.AndroidOBD.sendCommand(data); }
+    else if (bleCharacteristic) await bleCharacteristic.writeValue(new TextEncoder().encode(data));
+    else if (serialWriter) await serialWriter.write(data);
+  }
+  async function initELM327() {
+    for (const c of ['ATZ', 'ATE0', 'ATL0', 'ATSP0']) { await writeOBD(c); await new Promise(r => setTimeout(r, 300)); }
+    let pollIdx = 0; const pollList = ['010C', '010D', '010B', '015C', '0110', '0105', 'ATRV'];
+    setInterval(() => { if (!isConnected) return; writeOBD(pollList[pollIdx]); pollIdx = (pollIdx + 1) % pollList.length; }, 140);
+  }
+
+  function parseOBDResponse(raw) {
+    const clean = raw.replace(/[\r\n>]/g, ' ').trim();
+    if (!clean) return;
+    logTerm('< ' + clean);
+    if (clean.includes('V') && !clean.startsWith('41')) { const v = parseFloat(clean); if (!isNaN(v)) state.voltage = v; }
+    const bytes = clean.split(/\s+/);
+    if (bytes[0] === '41' && bytes.length >= 3) {
+      const pid = bytes[1], A = parseInt(bytes[2], 16), B = bytes[3] ? parseInt(bytes[3], 16) : 0;
+      if (pid === '0C') state.rpm = ((A * 256) + B) / 4;
+      if (pid === '0D') state.speed = A;
+      if (pid === '0B') state.boost = (A - 100) / 100;
+      if (pid === '5C') state.oilTemp = A - 40;
+      if (pid === '05') state.coolantTemp = A - 40;
+      if (pid === '10') state.maf = ((A * 256) + B) / 100;
+    }
+    updateUI();
+  }
+
+  function logTerm(msg) { const out = document.getElementById('termOut'); out.textContent += '\n' + msg; out.scrollTop = out.scrollHeight; }
+  function sendManualCmd(preset) {
+    const inp = document.getElementById('termInput'), cmd = preset || inp.value;
+    if (!cmd) return; if (!preset) inp.value = '';
+    if (isConnected) writeOBD(cmd); else logTerm('> ' + cmd + '\n< [SIM] OK / 41 0C 0D 48');
+  }
+  function scanDTCs() { if (isConnected) writeOBD('03'); else { state.dtcs = [{ code: 'P0299', desc: 'Turbocharger Underboost Condition (סימולציה)' }]; renderDTCs(); } }
+  function clearDTCs() { if (isConnected) writeOBD('04'); state.dtcs = []; renderDTCs(); }
+  function renderDTCs() {
+    const list = document.getElementById('dtcList'); document.getElementById('dtcCountBadge').textContent = state.dtcs.length;
+    if (state.dtcs.length === 0) { list.innerHTML = '<p style="color:var(--ok-color); font-weight:600;">לא נמצאו קודי תקלה שמורים במחשב המנוע.</p>'; return; }
+    list.innerHTML = state.dtcs.map(d => `<div class="dtc-item"><div><strong style="color:#ff6b81; font-size:16px;">${d.code}</strong><div style="font-size:13px; color:#ddd;">${d.desc}</div></div><span style="font-size:12px; color:#ffab00;">Stored</span></div>`).join('');
+  }
+  if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(() => {});
+  updateUI();
+</script>
+</body>
+</html>
